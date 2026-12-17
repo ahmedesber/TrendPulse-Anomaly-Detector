@@ -1,78 +1,53 @@
+# TrendPulse: price anomaly detector
 
----
+TrendPulse scrapes product prices from the web, flags unusual ones with an Isolation Forest model, and shows the results in a React dashboard. I built it for an Advanced Python course at İstinye University.
 
-# Project 4: TrendPulse - Price Anomaly Detector
+![TrendPulse bar chart of 20 book prices, with the flagged outlier in red](docs/dashboard.png)
 
-## 🎯 Project Overview
+*The red bar is the item the model flagged.*
 
-This project fulfills the **Advanced Python** requirements for **Project 4**. It features a data pipeline that scrapes live e-commerce data, processes it using Machine Learning to identify statistical outliers, and visualizes the results in a React.js dashboard.
+## How it works
 
----
-
-## 🛠️ Grading & Bonus Point Strategy (+40 Points)
-
-| Category | Implementation Detail | Bonus Points |
-| --- | --- | --- |
-| **Dataset** | Scraped "Books to Scrape" using `BeautifulSoup4` with manual cleaning. | **+10** |
-| **Analysis** | Implemented **Isolation Forest** for Anomaly Detection. | **+15** |
-| **Visualization** | Developed a **React.js** dashboard using `react-plotly.js`. | **+15** |
-| **Total Bonus** |  | **+40** |
-
----
-
-## 🧹 Step-by-Step Data Cleaning Process
-
-To satisfy the "Messy Data" requirement, the following pipeline was implemented in `analysis.py`:
-
-1. **Currency Extraction:** The raw scraped price contained the "£" symbol (e.g., `£51.77`). I used string manipulation (`.replace('£', '')`) and type casting to convert these to `float` for mathematical analysis.
-2. **Ordinal Encoding:** The website stores user ratings as text strings (e.g., "Three", "Four"). I created a custom mapping dictionary to convert these into a 1-5 integer scale.
-3. **Anomaly Injection:** To test the robustness of the detection model, I manually injected an extreme price outlier into the first record to verify the model's identification capabilities.
-
----
-
-## 🤖 Data Science Implementation
-
-Instead of simple aggregations like mean or max, I utilized the **Isolation Forest** algorithm from `scikit-learn`:
-
-* **Logic:** Isolation Forest is an unsupervised learning algorithm that identifies anomalies by isolating observations. Because anomalies are "few and different," they are easier to isolate than normal data points.
-* **Feature Set:** The model analyzes the relationship between **Price** and **Rating** to find items that are priced inconsistently compared to their quality score.
-
----
-
-## 💻 Technical Setup & Execution
-
-### Prerequisites
-
-* **Python 3.x:** `beautifulsoup4`, `pandas`, `scikit-learn`, `requests`.
-* **Node.js & npm:** Required for the React dashboard.
-
-### Running the Project
-
-> **🚀 Note for Graders:**
-> A pre-processed `processed_books.json` is already included in `frontend/src/`. You can skip the Python steps and run the **Frontend Launch** immediately to view the results.
-
-1. **Backend Analysis (Optional):**
-To refresh the data from the live web source:
-```bash
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the scraper and ML model
-python3 analysis.py
-
+```text
+Books to Scrape -> BeautifulSoup -> pandas -> Isolation Forest -> JSON -> React + Plotly
 ```
 
+1. **Scrape:** collects the title, price and star rating of 20 books from [Books to Scrape](http://books.toscrape.com), a site made for scraping practice.
+2. **Clean:** turns prices like `£51.77` into numbers, and ratings like `Three` into a 1 to 5 scale.
+3. **Detect:** runs scikit-learn's Isolation Forest on price and rating together, expecting about 5% outliers.
+4. **Visualize:** draws every price as a bar, with outliers in red.
 
-*Note: This generates a new `processed_books.json`. Ensure it is moved to `frontend/src/` if updated.*
-2. **Frontend Launch:**
+To test the model, the script changes the first book's price from £52.29 to £500. That is the one item the model flags.
+
+## Run it
+
+A processed data file is included, so the dashboard works straight away:
+
 ```bash
 cd frontend
 npm install
 npm run dev
-
 ```
 
+Then open `http://localhost:5173`.
 
-3. **View:** Open `http://localhost:5173/` to view the interactive anomaly detection chart.
+To scrape fresh data and run the model again:
 
----
+```bash
+pip install -r requirements.txt
+python analysis.py
+mv processed_books.json frontend/src/
+```
+
+## Built with
+
+Python, BeautifulSoup, pandas, scikit-learn, React, Vite and Plotly.
+
+## Limitations and next steps
+
+- The sample is one page of 20 books, with one planted outlier. More pages would be a better test.
+- Each run is a single snapshot. Scraping on a schedule would let it catch price changes over time.
+
+## Author
+
+Ahmad Esber, Computer Engineering student at İstinye University · [LinkedIn](https://www.linkedin.com/in/ahmad-esber-b611a8265)
